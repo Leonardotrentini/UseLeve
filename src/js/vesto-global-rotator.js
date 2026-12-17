@@ -4,7 +4,10 @@
     'https://backend-production-7a466.up.railway.app/api/public/meta/attribution?key=' +
     encodeURIComponent(VESTO_KEY);
   var NEXT_SELLER_URL = '/api/next-seller';
-  var FALLBACK_PHONE = '5547991795290';
+  /* data-fixed-phone na tag do script: página com um único vendedor, sem rodízio. */
+  var scriptEl = document.currentScript;
+  var FIXED_PHONE = ((scriptEl && scriptEl.getAttribute('data-fixed-phone')) || '').replace(/\D/g, '');
+  var FALLBACK_PHONE = FIXED_PHONE || '5547991795290';
   var FALLBACK_MSG = 'Olá, quero conhecer a UseLeve!';
   var AUTO_REDIRECT_MS = 5000;
 
@@ -56,6 +59,11 @@
   function assignSellerOnce() {
     if (assigned) return Promise.resolve(assigned);
     if (assignPromise) return assignPromise;
+    if (FIXED_PHONE) {
+      assigned = { phone: FIXED_PHONE, message: FALLBACK_MSG, label: '', seq: null };
+      updateCtaHrefs(assigned.phone, assigned.message);
+      return Promise.resolve(assigned);
+    }
 
     assignPromise = fetch(NEXT_SELLER_URL, {
       method: 'GET',
